@@ -1,0 +1,606 @@
+
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IOE K9 SỐ: 04</title>
+    <!-- Libraries from CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/react@18/umd/react.development.js" crossorigin></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js" crossorigin></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+    
+    <style>
+      body { font-family: 'Nunito', sans-serif; }
+      
+      /* Custom Scrollbar */
+      .custom-scrollbar::-webkit-scrollbar { width: 8px; }
+      .custom-scrollbar::-webkit-scrollbar-track { background: #f1f1f1; border-radius: 4px; }
+      .custom-scrollbar::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+      .custom-scrollbar::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+      
+      /* Simple Animations */
+      @keyframes fadeIn { from { opacity: 0; transform: scale(0.98); } to { opacity: 1; transform: scale(1); } }
+      .animate-fade-in { animation: fadeIn 0.3s ease-out forwards; }
+      
+      @keyframes slideUp { from { transform: translateY(20px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+      .animate-slide-up { animation: slideUp 0.4s ease-out forwards; }
+
+      @keyframes bounceShort { 
+        0%, 100% { transform: translateY(0); } 
+        50% { transform: translateY(-5px); } 
+      }
+      .animate-bounce-short { animation: bounceShort 1s infinite; }
+    </style>
+<script type="importmap">
+{
+  "imports": {
+    "react/": "https://aistudiocdn.com/react@^19.2.0/",
+    "react": "https://aistudiocdn.com/react@^19.2.0",
+    "react-dom/": "https://aistudiocdn.com/react-dom@^19.2.0/"
+  }
+}
+</script>
+</head>
+<body class="bg-slate-100 text-slate-800 antialiased">
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect, useRef } = React;
+
+        // --- 1. TYPES & ENUMS ---
+        const QuestionType = {
+            MULTIPLE_CHOICE: 'MULTIPLE_CHOICE',
+            FILL_IN_BLANK: 'FILL_IN_BLANK',
+            REARRANGE: 'REARRANGE'
+        };
+
+        const GameState = {
+            START: 'START',
+            PLAYING: 'PLAYING',
+            FINISHED: 'FINISHED'
+        };
+
+        // --- 2. CONSTANTS & DATA ---
+        const cleanUrl = (url) => {
+            if (!url) return undefined;
+            return url.trim()
+                .replace(/\s+/g, '')
+                .replace(/res\.ioe\.vnzedu/, 'res.ioe.vn/edu')
+                .replace(/res\.ioe\.vii/, 'res.ioe.vn')
+                .replace(/res\.ioe\.vm/, 'res.ioe.vn')
+                .replace(/Audio\s*mp3/i, 'Audio.mp3')
+                .replace(/ImageExam\s*(\d)/, 'ImageExam/$1')
+                .replace(/Olympic\s*ExamData/, 'OlympicExamData')
+                .replace(/EOlympic\s*ExamData/, 'EOlympic/ExamData')
+                .replace(/'/g, '')
+                .replace(/Audio-mp3/i, 'Audio.mp3');
+        };
+
+        // Full Question Data for IOE K9 No. 04
+        const QUIZ_DATA = [
+  { id: 1, type: QuestionType.FILL_IN_BLANK, questionText: "More land is used for farms, houses or industry, and there are fewer open spaces _ _ _ _ there once were.", correctAnswer: "than", explanation: "Fewer ... than (Cấu trúc so sánh hơn)." },
+  { id: 2, type: QuestionType.REARRANGE, questionText: "Sắp xếp câu:", rearrangeParts: ["where to send", "haven’t officially decided", "the proceeds of", "The fund-raisers", "the concert."], correctAnswer: "The fund-raisers haven’t officially decided where to send the proceeds of the concert.", explanation: "Dịch: Những người gây quỹ vẫn chưa chính thức quyết định gửi tiền thu được từ buổi hòa nhạc đi đâu." },
+  { id: 3, type: QuestionType.MULTIPLE_CHOICE, questionText: "Choose the word whose main stress pattern IS not the same as that of the others:", options: ["disturb", "severe", "prohibit", "average"], correctAnswer: "average", explanation: "'Average' nhấn âm 1. Các từ còn lại nhấn âm 2 (disturb, severe, prohibit)." },
+  { id: 4, type: QuestionType.FILL_IN_BLANK, questionText: "She said that she had worked t_ _ _ _ for one year.", correctAnswer: "here", explanation: "Here/There (Ở đây/đó)." },
+  { id: 5, type: QuestionType.FILL_IN_BLANK, questionText: "Don't let him get under your _ _ _ _ .", correctAnswer: "skin", explanation: "Get under one's skin (Làm ai đó khó chịu)." },
+  { id: 6, type: QuestionType.FILL_IN_BLANK, questionText: "No one IS to leave this building _ _ _ _ _ _ _ police permission.", correctAnswer: "without", explanation: "Without (Nếu không có)." },
+  { id: 7, type: QuestionType.FILL_IN_BLANK, questionText: "The development of laser use is a major _ _ _ _ _ _ _ _ _ _ _ _ .", correctAnswer: "breakthrough", explanation: "Major breakthrough (Bước đột phá lớn)." },
+  { id: 8, type: QuestionType.MULTIPLE_CHOICE, questionText: "-Mai: “Your essay ... me so much. Can I have a look at It again?” - Sue: “You are welcome”.", options: ["affects", "impacts", "presses", "impresses"], correctAnswer: "impresses", explanation: "Impress (Gây ấn tượng)." },
+  { id: 9, type: QuestionType.FILL_IN_BLANK, questionText: "Long ago, a lot of people thought the moon was a _ _ _ .", correctAnswer: "god", explanation: "A god (Một vị thần)." },
+  { id: 10, type: QuestionType.MULTIPLE_CHOICE, questionText: "What will you be able to do when you are in orbit? - ....", audioUrl: cleanUrl("https://res.ioe.vn/edu/EOlympic/ExamData/ImageExam/2014/4/24/635339743205617552_Audio.mp3"), options: ["You can walk on the moon", "You can fly around your seat", "You can get out of orbit", "You can walk in the cabin"], correctAnswer: "You can fly around your seat", explanation: "Nghe audio." },
+  { id: 11, type: QuestionType.MULTIPLE_CHOICE, questionText: "One ... adults take physical exercise at least once a week.", options: ["in four", "from four", "of four", "with four"], correctAnswer: "in four", explanation: "One in four (Một trong bốn)." },
+  { id: 12, type: QuestionType.MULTIPLE_CHOICE, questionText: "What will tourists watch the birds doing? -....", audioUrl: cleanUrl("https://res.ioe.vn/edu/EOlympic/ExamData/ImageExam/2014/1/7/635246846608709404_Audio.mp3"), options: ["Nesting and dancing", "Nesting and feeding", "Flying and feeding", "Flying and singing"], correctAnswer: "Nesting and feeding", explanation: "Nghe audio." },
+  { id: 13, type: QuestionType.MULTIPLE_CHOICE, questionText: "It can sometimes ... a home.", options: ["to take months to sell", "take several months to sell", "selling takes several months", "to sell taking several months"], correctAnswer: "take several months to sell", explanation: "It takes + time + to V." },
+  { id: 14, type: QuestionType.REARRANGE, questionText: "Sắp xếp câu:", rearrangeParts: ["help their people", "Some countries", "need the money", "survive.", "from tourism to"], correctAnswer: "Some countries need the money from tourism to help their people survive.", explanation: "Dịch: Một số quốc gia cần tiền từ du lịch để giúp người dân tồn tại." },
+  { id: 15, type: QuestionType.FILL_IN_BLANK, questionText: "A clown IS a person who always has a fun_ _ painted face at a circus.", correctAnswer: "ny", explanation: "Funny (Hài hước)." },
+  { id: 16, type: QuestionType.FILL_IN_BLANK, questionText: "As long as they are in _ _ _ _ _ with one another, communication is not an issue.", correctAnswer: "touch", explanation: "In touch with (Giữ liên lạc)." },
+  { id: 17, type: QuestionType.MULTIPLE_CHOICE, questionText: "On Passover, Jewish people celebrate ... from slavery.", options: ["dependence", "power", "boredom", "freedom"], correctAnswer: "freedom", explanation: "Freedom (Sự tự do)." },
+  { id: 18, type: QuestionType.FILL_IN_BLANK, questionText: "Mr. Brown IS looking _ _ _ his glasses He thinks he left them behind in the office yesterday.", correctAnswer: "for", explanation: "Look for (Tìm kiếm)." },
+  { id: 19, type: QuestionType.MULTIPLE_CHOICE, questionText: "What shouldn't you ... for typhoon? - Buying matches.", audioUrl: cleanUrl("https://res.ioe.vn/edu/EOlympic/ExamData/ImageExam/2015/4/9/635641980480482505_Audio.mp3"), options: ["do", "make", "buy", "prepare"], correctAnswer: "do", explanation: "Nghe audio: 'What shouldn't you do...'." },
+  { id: 20, type: QuestionType.MULTIPLE_CHOICE, questionText: "Take your coat with you ... It gets cold later.", options: ["if", "as long as", "when", "in case"], correctAnswer: "in case", explanation: "In case (Phòng khi)." },
+  { id: 21, type: QuestionType.MULTIPLE_CHOICE, questionText: "I'll give you a lift to the station if... Ill a hurry.", options: ["you're", "you were", "you'll be", "you'd be"], correctAnswer: "you're", explanation: "If you are in a hurry (Nếu bạn đang vội)." },
+  { id: 22, type: QuestionType.REARRANGE, questionText: "Sắp xếp câu:", rearrangeParts: ["by fire.", "was reported", "badly damaged", "The building", "to have been"], correctAnswer: "The building was reported to have been badly damaged by fire.", explanation: "Dịch: Tòa nhà được báo cáo là đã bị hư hại nặng do hỏa hoạn." },
+  { id: 23, type: QuestionType.MULTIPLE_CHOICE, questionText: "They're starting their ... by flying to Tokyo.", options: ["travel", "voyage", "journey", "trip"], correctAnswer: "journey", explanation: "Journey/Trip (Chuyến đi)." },
+  { id: 24, type: QuestionType.FILL_IN_BLANK, questionText: "If we leave now, we can travel half the _ _ _ _ _ _ _ _ before stopping for lunch.", correctAnswer: "distance", explanation: "Distance (Khoảng cách)." },
+  { id: 25, type: QuestionType.REARRANGE, questionText: "Sắp xếp câu:", rearrangeParts: ["IS becoming colder", "The winter", "and the summer hotter", "due to", "global warming."], correctAnswer: "The winter is becoming colder and the summer hotter due to global warming.", explanation: "Dịch: Mùa đông lạnh hơn và mùa hè nóng hơn do nóng lên toàn cầu." },
+  { id: 26, type: QuestionType.FILL_IN_BLANK, questionText: "There _ _ _ _ been a number of telephone calls today.", correctAnswer: "have", explanation: "Have been (Hiện tại hoàn thành, 'a number of' đi với số nhiều)." },
+  { id: 27, type: QuestionType.REARRANGE, questionText: "Sắp xếp câu:", rearrangeParts: ["woman", "was the first", "to fly", "Madame Thérèse Peltier", "in an aeroplane.", "solo"], correctAnswer: "Madame Thérèse Peltier was the first woman to fly solo in an aeroplane.", explanation: "Dịch: Madame Thérèse Peltier là người phụ nữ đầu tiên bay một mình." },
+  { id: 28, type: QuestionType.REARRANGE, questionText: "Sắp xếp câu:", rearrangeParts: ["IS commonly", "red", "The colour", "of danger.", "considered a sign"], correctAnswer: "The colour red is commonly considered a sign of danger.", explanation: "Dịch: Màu đỏ thường được coi là dấu hiệu nguy hiểm." },
+  { id: 29, type: QuestionType.MULTIPLE_CHOICE, questionText: "After ... by the police, the man ... having stolen the car.", options: ["being stopped - admitted", "having stopped - refused", "stopping - deny", "stopped - had"], correctAnswer: "being stopped - admitted", explanation: "After being stopped (Bị động); Admitted V-ing (Thừa nhận)." },
+  { id: 30, type: QuestionType.REARRANGE, questionText: "Sắp xếp câu:", rearrangeParts: ["yesterday.", "jewelry", "the stolen", "recovered", "The police"], correctAnswer: "The police recovered the stolen jewelry yesterday.", explanation: "Dịch: Cảnh sát đã thu hồi số trang sức bị đánh cắp hôm qua." },
+  { id: 31, type: QuestionType.REARRANGE, questionText: "Sắp xếp câu:", rearrangeParts: ["His writings", "reveal", "an unattractive", "of style.", "preciousness"], correctAnswer: "His writings reveal an unattractive preciousness of style.", explanation: "Dịch: Các bài viết của ông bộc lộ sự cầu kỳ thiếu hấp dẫn trong văn phong." },
+  { id: 32, type: QuestionType.FILL_IN_BLANK, questionText: "On Easter Sunday, families often come together for a dinner of ham or _ _ _ _ with fresh spring vegetables.", correctAnswer: "lamb", explanation: "Lamb (Thịt cừu)." },
+  { id: 33, type: QuestionType.FILL_IN_BLANK, questionText: "Since we have a _ _ _ _ _ with a garden we both spend a lot of time there.", audioUrl: cleanUrl("https://res.ioe.vn/edu/EOlympic/ExamData/ImageExam/2015/3/6/635612619860331354_Audio.mp3"), correctAnswer: "house", explanation: "House (Nhà). Nghe audio." },
+  { id: 34, type: QuestionType.FILL_IN_BLANK, questionText: "The authorities were either unaware of the problem or turned a _ _ _ _ _ eye to It.", correctAnswer: "blind", explanation: "Turn a blind eye (Làm ngơ)." },
+  { id: 35, type: QuestionType.FILL_IN_BLANK, questionText: "Man and most animals need a _ _ _ _ _ _ _ _ supply of water to live.", correctAnswer: "constant", explanation: "Constant supply (Nguồn cung cấp liên tục)." },
+  { id: 36, type: QuestionType.FILL_IN_BLANK, questionText: "After _ _ _ _ _ _ _ _ _ _ , I want to join in a commerce course at the university.", audioUrl: cleanUrl("https://res.ioe.vn/edu/EOlympic/ExamData/ImageExam/2014/4/24/635339745018340736_Audio.mp3"), correctAnswer: "graduation", explanation: "Graduation (Tốt nghiệp). Nghe audio." },
+  { id: 37, type: QuestionType.REARRANGE, questionText: "Sắp xếp câu:", rearrangeParts: ["at the count", "held our breath", "We", "of three.", "and dived into the water"], correctAnswer: "We held our breath at the count of three and dived into the water.", explanation: "Dịch: Chúng tôi nín thở khi đếm đến ba và lặn xuống nước." },
+  { id: 38, type: QuestionType.FILL_IN_BLANK, questionText: "It's been a long time since I’ve had a real _ _ _ _ _ _ _ .", audioUrl: cleanUrl("https://res.ioe.vn/edu/EOlympic/ExamData/ImageExam/2017/4/14/636277591591233596_Audio.mp3"), correctAnswer: "holiday", explanation: "Holiday (Kỳ nghỉ). Nghe audio." },
+  { id: 39, type: QuestionType.MULTIPLE_CHOICE, questionText: "All his plans for starting his own business fell... .", options: ["through", "in", "down", "away"], correctAnswer: "through", explanation: "Fall through (Thất bại)." },
+  { id: 40, type: QuestionType.MULTIPLE_CHOICE, questionText: "What are computers particularly good at? -....", audioUrl: cleanUrl("https://res.ioe.vn/edu/EOlympic/ExamData/ImageExam/2014/4/24/635339738667725582_Audio.mp3"), options: ["Doing repetitive tasks and complex computation", "Repeating common quotations and complex problems", "Solving repetitive problems and complex equations", "Testing common errors and complex solutions"], correctAnswer: "Doing repetitive tasks and complex computation", explanation: "Nghe audio." },
+  { id: 41, type: QuestionType.REARRANGE, questionText: "Sắp xếp câu:", rearrangeParts: ["when you go", "a good idea", "It is", "to an interview.", "to be smartly dressed"], correctAnswer: "It is a good idea to be smartly dressed when you go to an interview.", explanation: "Dịch: Ăn mặc lịch sự khi đi phỏng vấn là một ý kiến hay." },
+  { id: 42, type: QuestionType.FILL_IN_BLANK, questionText: "You should learn how to make the m_ _ _ of your time.", correctAnswer: "ost", explanation: "Make the most of (Tận dụng tối đa)." },
+  { id: 43, type: QuestionType.REARRANGE, questionText: "Sắp xếp câu:", rearrangeParts: ["has her own", "This is", "the famous actress", "live show.", "who"], correctAnswer: "This is the famous actress who has her own live show.", explanation: "Dịch: Đây là nữ diễn viên nổi tiếng có chương trình trực tiếp riêng." },
+  { id: 44, type: QuestionType.MULTIPLE_CHOICE, questionText: "I saw you study at the library last night. - You ...; I wasn't there.", options: ["couldn't have", "might have", "wouldn't have", "shouldn't have"], correctAnswer: "couldn't have", explanation: "Couldn't have (Chắc chắn không thể - phỏng đoán quá khứ)." },
+  { id: 45, type: QuestionType.FILL_IN_BLANK, questionText: "I hope to go to _ _ _ _ _ _ _ next year, but I haven’t applied anywhere yet.", audioUrl: cleanUrl("https://res.ioe.vn/edu/EOlympic/ExamData/ImageExam/2015/1/9/635563955552728850_Audio.mp3"), correctAnswer: "college", explanation: "College (Đại học/Cao đẳng). Nghe audio." },
+  { id: 46, type: QuestionType.MULTIPLE_CHOICE, questionText: "I got ... on the Maths exam yesterday.", options: ["a F", "an F", "the F", "F"], correctAnswer: "an F", explanation: "An F (chữ F phát âm là /ef/ nên dùng an)." },
+  { id: 47, type: QuestionType.REARRANGE, questionText: "Sắp xếp câu:", rearrangeParts: ["the highest standards", "of behavior", "always demanded", "He has", "from his children."], correctAnswer: "He has always demanded the highest standards of behavior from his children.", explanation: "Dịch: Ông ấy luôn yêu cầu tiêu chuẩn hành vi cao nhất từ con cái." },
+  { id: 48, type: QuestionType.REARRANGE, questionText: "Sắp xếp câu:", rearrangeParts: ["How", "this afternoon?", "going to", "Ben Thanh market", "about"], correctAnswer: "How about going to Ben Thanh market this afternoon?", explanation: "Dịch: Chiều nay đi chợ Bến Thành nhé?" },
+  { id: 49, type: QuestionType.MULTIPLE_CHOICE, questionText: "Doctors have accepted that acupuncture can work for pain ....", options: ["release", "liberation", "relief", "killing"], correctAnswer: "relief", explanation: "Pain relief (Giảm đau)." },
+  { id: 50, type: QuestionType.REARRANGE, questionText: "Sắp xếp câu:", rearrangeParts: ["the sights, sounds, tastes, and smells in", "They use", "their environments.", "learn about", "all of their senses to"], correctAnswer: "They use all of their senses to learn about the sights, sounds, tastes, and smells in their environments.", explanation: "Dịch: Họ sử dụng tất cả các giác quan để tìm hiểu về..." },
+  { id: 51, type: QuestionType.MULTIPLE_CHOICE, questionText: "Have you ever read any articles, stories or reports ... UFOs?", options: ["in", "on", "for", "about"], correctAnswer: "about", explanation: "About (Về)." },
+  { id: 52, type: QuestionType.REARRANGE, questionText: "Sắp xếp câu:", rearrangeParts: ["penicillin.", "Alexander Fleming", "was", "of", "the discoverer"], correctAnswer: "Alexander Fleming was the discoverer of penicillin.", explanation: "Dịch: Alexander Fleming là người phát minh ra penicillin." },
+  { id: 53, type: QuestionType.FILL_IN_BLANK, questionText: "In the United States, people _ _ _ _ _ each other with a handshake in a formal introduction.", correctAnswer: "greet", explanation: "Greet (Chào hỏi)." },
+  { id: 54, type: QuestionType.FILL_IN_BLANK, questionText: "My knowledge of the United States of America is _ _ _ _ _ _ _ from the geography and history books that I have read.", correctAnswer: "derived", explanation: "Derived from (Bắt nguồn từ/Có được từ)." },
+  { id: 55, type: QuestionType.MULTIPLE_CHOICE, questionText: "Unless you ..., I will explain It again to you.", options: ["don’t understand", "won t understand", "understand", "didn’t understand"], correctAnswer: "understand", explanation: "Unless = If not (Trừ khi bạn hiểu...)." },
+  { id: 56, type: QuestionType.REARRANGE, questionText: "Sắp xếp câu:", rearrangeParts: ["because of", "were made.", "Thousands of people", "homeless", "the last tsunami."], correctAnswer: "Thousands of people were made homeless because of the last tsunami.", explanation: "Dịch: Hàng ngàn người mất nhà cửa vì trận sóng thần vừa qua." },
+  { id: 57, type: QuestionType.MULTIPLE_CHOICE, questionText: "We can predict... this information what is likely to happen next.", options: ["with", "from", "on", "by"], correctAnswer: "from", explanation: "Predict from (Dự đoán từ)." },
+  { id: 58, type: QuestionType.MULTIPLE_CHOICE, questionText: "Study harder ....", options: ["if you will fail the exam", "and you would fail the exam", "unless you fail the exam", "or else you will fail the exam"], correctAnswer: "or else you will fail the exam", explanation: "Or else (Nếu không thì)." },
+  { id: 59, type: QuestionType.FILL_IN_BLANK, questionText: "Certain courses are compulsory; others are e_ _ _ _ _ _ _ .", correctAnswer: "lective", explanation: "Elective (Tự chọn)." },
+  { id: 60, type: QuestionType.MULTIPLE_CHOICE, questionText: "What don't animals born in zoos know? -....", audioUrl: cleanUrl("https://res.ioe.vn/edu/EOlympic/ExamData/ImageExam/2013/12/3/635216776768626387_Audio.mp3"), options: ["How to get food themselves", "Other animals", "Wild life", "Natural habitat"], correctAnswer: "How to get food themselves", explanation: "Nghe audio." },
+  { id: 61, type: QuestionType.FILL_IN_BLANK, questionText: "Television can make things memorable _ _ _ _ _ _ _ it presents information in an effective way.", correctAnswer: "because", explanation: "Because (Bởi vì)." },
+  { id: 62, type: QuestionType.FILL_IN_BLANK, questionText: "I’ve been in Paris for _ _ _ _ a week now and Till having a great time.", correctAnswer: "over", explanation: "Over a week (Hơn một tuần)." },
+  { id: 63, type: QuestionType.REARRANGE, questionText: "Sắp xếp câu:", rearrangeParts: ["computer systems worldwide", "stored on", "is", "English.", "About 80% of the information"], correctAnswer: "About 80% of the information stored on computer systems worldwide is English.", explanation: "Dịch: Khoảng 80% thông tin lưu trữ trên hệ thống máy tính toàn cầu là tiếng Anh." },
+  { id: 64, type: QuestionType.FILL_IN_BLANK, questionText: "I’ve got so much work to do that I don't have much time for recrea_ _ _ _ .", correctAnswer: "tion", explanation: "Recreation (Giải trí)." },
+  { id: 65, type: QuestionType.MULTIPLE_CHOICE, questionText: "Choose the odd one out:", options: ["priority", "preparation", "satisfactory", "decoration"], correctAnswer: "satisfactory", explanation: "'Satisfactory' là tính từ, các từ còn lại là danh từ." },
+  { id: 66, type: QuestionType.MULTIPLE_CHOICE, questionText: "I don't usually like staying at hotels but last summer we spent a few days at... very nice hotel by ... sea.", options: ["a / o", "a/ the", "the /a", "O/ the"], correctAnswer: "a/ the", explanation: "A hotel (một khách sạn), The sea (biển - xác định)." },
+  { id: 67, type: QuestionType.FILL_IN_BLANK, questionText: "You haven’t _ _ _ _ my rubber, have you Paul?", audioUrl: cleanUrl("https://res.ioe.vn/edu/EOlympic/ExamData/ImageExam/2015/4/9/635641981634884532_Audio.mp3"), correctAnswer: "seen", explanation: "Seen (Thấy). Nghe audio." },
+  { id: 68, type: QuestionType.FILL_IN_BLANK, questionText: "9th-grade pupils are studying hard _ _ preparation for the high school entrance exam.", correctAnswer: "in", explanation: "In preparation for (Chuẩn bị cho)." },
+  { id: 69, type: QuestionType.REARRANGE, questionText: "Sắp xếp câu:", rearrangeParts: ["of mountain", "breathtaking.", "from the top.", "The view", "was"], correctAnswer: "The view from the top of mountain was breathtaking.", explanation: "Dịch: Cảnh nhìn từ đỉnh núi thật ngoạn mục." },
+  { id: 70, type: QuestionType.FILL_IN_BLANK, questionText: "There is too _ _ _ _ pollution in the city.", correctAnswer: "much", explanation: "Too much pollution (Quá nhiều ô nhiễm)." },
+  { id: 71, type: QuestionType.FILL_IN_BLANK, questionText: "I am going to stay here for a _ _ _ _ _ _ of days.", audioUrl: cleanUrl("https://res.ioe.vn/edu/EOlympic/ExamData/ImageExam/2016/4/8/635956755568962112_Audio.mp3"), correctAnswer: "couple", explanation: "A couple of days (Một vài ngày). Nghe audio." },
+  { id: 72, type: QuestionType.MULTIPLE_CHOICE, questionText: "The ... IS due to take off at midnight.", options: ["aircraft", "airline", "airmail", "airport"], correctAnswer: "aircraft", explanation: "Aircraft (Máy bay)." },
+  { id: 73, type: QuestionType.FILL_IN_BLANK, questionText: "Too many tests and exams have put high school students under unnecessary _ _ _ _ _ _ _ _ .", correctAnswer: "pressure", explanation: "Unnecessary pressure (Áp lực không cần thiết)." },
+  { id: 74, type: QuestionType.MULTIPLE_CHOICE, questionText: "My neighbors,... three small children often make a lot of loud noise, never apologize.", options: ["who", "whom", "whose", "that"], correctAnswer: "whose", explanation: "Whose (Của họ - chỉ sở hữu)." },
+  { id: 75, type: QuestionType.MULTIPLE_CHOICE, questionText: "Choose one word that has opposite meaning with the word ‘mean\".", options: ["beautiful", "excellent", "generous", "intelligent"], correctAnswer: "generous", explanation: "Mean (Keo kiệt) >< Generous (Hào phóng)." },
+  { id: 76, type: QuestionType.REARRANGE, questionText: "Sắp xếp câu:", rearrangeParts: ["sudden tornado.", "a few survivors", "after a", "There are", "in the village"], correctAnswer: "There are a few survivors in the village after a sudden tornado.", explanation: "Dịch: Có một vài người sống sót trong làng sau trận lốc xoáy." },
+  { id: 77, type: QuestionType.MULTIPLE_CHOICE, questionText: "The teacher ... her to improve her drawing.", options: ["insisted", "encouraged", "made", "persisted"], correctAnswer: "encouraged", explanation: "Encourage sb to V (Khuyến khích)." },
+  { id: 78, type: QuestionType.FILL_IN_BLANK, questionText: "Whenever my parents are _ _ _ _ _ _ , they go to some interesting places for sightseeing.", audioUrl: cleanUrl("https://res.ioe.vn/edu/EOlympic/ExamData/ImageExam/2015/3/6/635612619681243040_Audio.mp3"), correctAnswer: "abroad", explanation: "Abroad (Ở nước ngoài). Nghe audio." },
+  { id: 79, type: QuestionType.FILL_IN_BLANK, questionText: "In a small town in Germany there _ _ _ _ lived a poor shoemaker.", correctAnswer: "once", explanation: "Once lived (Đã từng sống)." },
+  { id: 80, type: QuestionType.REARRANGE, questionText: "Sắp xếp câu:", rearrangeParts: ["easy walking", "IS within", "of the hotel", "distance.", "The station"], correctAnswer: "The station is within easy walking distance of the hotel.", explanation: "Dịch: Nhà ga nằm trong khoảng cách đi bộ dễ dàng từ khách sạn." },
+  { id: 81, type: QuestionType.FILL_IN_BLANK, questionText: "The traditional costume of South Korea is the 'hanbok', which _ _ _ _ _ 'Korean costume'.", correctAnswer: "means", explanation: "Means (Có nghĩa là)." },
+  { id: 82, type: QuestionType.MULTIPLE_CHOICE, questionText: "Although she was a wealthy person, she wouldn't spare a pound on charity.", options: ["If she was a wealthy person, she would spare a pound on charity.", "Despite being wealthy, but she wouldn't spare a pound on charity.", "In spite of her wealth, she wouldn't spare a pound on charity.", "In case of her wealth, she would spare a pound on charity."], correctAnswer: "In spite of her wealth, she wouldn't spare a pound on charity.", explanation: "Although S + V = In spite of + Noun." },
+  { id: 83, type: QuestionType.FILL_IN_BLANK, questionText: "If you prefer to work _ _ _ _ _ _ _ , download the test paper and blank answer sheet.", correctAnswer: "offline", explanation: "Work offline (Làm việc ngoại tuyến)." },
+  { id: 84, type: QuestionType.FILL_IN_BLANK, questionText: "The satellite will remain in _ _ _ _ _ for several years.", imageUrl: cleanUrl("https://res.ioe.vn/edu/EOlympic/ExamData/ImageExam/2019/4/2/636898206084644957_566X320.jpg"), correctAnswer: "orbit", explanation: "Orbit (Quỹ đạo)." },
+  { id: 85, type: QuestionType.FILL_IN_BLANK, questionText: "We shall have to stop soon _ _ _ _ _ _ _ the car is almost out of petrol.", correctAnswer: "because", explanation: "Because (Bởi vì)." },
+  { id: 86, type: QuestionType.REARRANGE, questionText: "Sắp xếp câu:", rearrangeParts: ["there's a", "possibility of", "The forecast", "said that", "snow tonight."], correctAnswer: "The forecast said that there's a possibility of snow tonight.", explanation: "Dịch: Dự báo nói rằng có khả năng tối nay có tuyết." },
+  { id: 87, type: QuestionType.REARRANGE, questionText: "Sắp xếp câu:", rearrangeParts: ["the period after,", "important and", "often neglected.", "an event IS particularly", "Diet in"], correctAnswer: "Diet in the period after an event is particularly important and often neglected.", explanation: "Dịch: Chế độ ăn uống trong giai đoạn sau sự kiện..." },
+  { id: 88, type: QuestionType.FILL_IN_BLANK, questionText: "400 _ _ _ _ _ _ _ people speak English as their first language.", audioUrl: cleanUrl("https://res.ioe.vn/edu/EOlympic/ExamData/ImageExam/2016/4/8/635956755304986801_Audio.mp3"), correctAnswer: "million", explanation: "Million (Triệu). Nghe audio." },
+  { id: 89, type: QuestionType.MULTIPLE_CHOICE, questionText: "I wish they ... coronavirus pre-vention measures at the beginning of the outbreak, but they didn't.", options: ["had been adopted", "adopted", "will adopt", "had adopted"], correctAnswer: "had adopted", explanation: "Wish (quá khứ) -> Quá khứ hoàn thành." },
+  { id: 90, type: QuestionType.MULTIPLE_CHOICE, questionText: "What type of cuisine does she like?", audioUrl: cleanUrl("https://res.ioe.vn/edu/EOlympic/ExamData/ImageExam/2016/4/8/635957329164503598_Audio.mp3"), options: ["American", "English", "Canadian", "Japanese"], correctAnswer: "Japanese", explanation: "Nghe audio." },
+  { id: 91, type: QuestionType.MULTIPLE_CHOICE, questionText: "The man living in the south east of France, reported that he saw ... device from his garden.", options: ["a plate-like", "a liking-plate", "a plate-alike", "a plate-liked"], correctAnswer: "a plate-like", explanation: "Plate-like (Giống cái đĩa)." },
+  { id: 92, type: QuestionType.REARRANGE, questionText: "Sắp xếp câu:", rearrangeParts: ["because they are going to", "have bought,", "have a party.", "a lot of food", "The Browns"], correctAnswer: "The Browns have bought a lot of food because they are going to have a party.", explanation: "Dịch: Gia đình Brown đã mua rất nhiều thức ăn vì họ sắp tổ chức tiệc." },
+  { id: 93, type: QuestionType.FILL_IN_BLANK, questionText: "You needn't worry about meeting me at the station. I ll get _ taxi.", correctAnswer: "a", explanation: "A taxi." },
+  { id: 94, type: QuestionType.MULTIPLE_CHOICE, questionText: "The hero of this movie is an ... figure. He does not exist in the real life.", options: ["imaginative", "imaginable", "imagining", "imaginary"], correctAnswer: "imaginary", explanation: "Imaginary (Hư cấu)." },
+  { id: 95, type: QuestionType.FILL_IN_BLANK, questionText: "The hall was very crowded with over fifty people p_ _ _ _ _ into it.", correctAnswer: "acked", explanation: "Packed into (Chen chúc)." },
+  { id: 96, type: QuestionType.REARRANGE, questionText: "Sắp xếp câu:", rearrangeParts: ["TV and listen", "unwanted losses.", "to the weather forecast", "We should watch", "in order to prevent"], correctAnswer: "We should watch TV and listen to the weather forecast in order to prevent unwanted losses.", explanation: "Dịch: Chúng ta nên xem TV và nghe dự báo thời tiết để tránh thiệt hại không mong muốn." },
+  { id: 97, type: QuestionType.FILL_IN_BLANK, questionText: "Each company IS fighting to _ _ _ _ _ _ _ it own commercial interests.", correctAnswer: "protect", explanation: "Protect (Bảo vệ)." },
+  { id: 98, type: QuestionType.FILL_IN_BLANK, questionText: "Ba had been living in New York _ _ _ ten years before he moved.", correctAnswer: "for", explanation: "For + khoảng thời gian." },
+  { id: 99, type: QuestionType.FILL_IN_BLANK, questionText: "If you like meeting people with similar interests and getting _ _ _ and about in the countryside, then why not join a YHA group in your area?", correctAnswer: "out", explanation: "Getting out and about (Đi đây đi đó)." },
+  { id: 100, type: QuestionType.MULTIPLE_CHOICE, questionText: "This is the ballet-dancer... at the theatre last night.", options: ["perform", "performing", "performed", "performance"], correctAnswer: "performing", explanation: "Rút gọn mệnh đề quan hệ (chủ động: V-ing)." },
+  { id: 101, type: QuestionType.REARRANGE, questionText: "Sắp xếp câu:", rearrangeParts: ["Neil Armstrong and Buzz Aldrin spoke", "to President Richard Nixon.", "planted an American flag", "on the moon,", "After having"], correctAnswer: "After having planted an American flag on the moon, Neil Armstrong and Buzz Aldrin spoke to President Richard Nixon.", explanation: "Dịch: Sau khi cắm cờ Mỹ lên mặt trăng..." },
+  { id: 102, type: QuestionType.MULTIPLE_CHOICE, questionText: "Why were Due’s parents disappointed? -...", audioUrl: cleanUrl("https://res.ioe.vn/edu/EOlympic/ExamData/ImageExam/2015/4/9/635641975180051194_Audio.mp3"), options: ["Because he was punished at school.", "Because he didn't finish homework.", "Because he didn't attend to class.", "Because he failed the final test."], correctAnswer: "Because he failed the final test.", explanation: "Nghe audio." },
+  { id: 103, type: QuestionType.REARRANGE, questionText: "Sắp xếp câu:", rearrangeParts: ["several times", "to her grandchildren.", "the story", "had to tell.", "Grandmother"], correctAnswer: "Grandmother had to tell the story to her grandchildren several times.", explanation: "Dịch: Bà đã phải kể câu chuyện cho các cháu nghe nhiều lần." },
+  { id: 104, type: QuestionType.FILL_IN_BLANK, questionText: "Great was Fiona's disappointment that she could not keep on working.", correctAnswer: "Great", explanation: "Đảo ngữ: Great was..." },
+  { id: 105, type: QuestionType.FILL_IN_BLANK, questionText: "Tom has m_ _ _ books than his father.", correctAnswer: "ore", explanation: "More books (Nhiều sách hơn)." },
+  { id: 106, type: QuestionType.MULTIPLE_CHOICE, questionText: "My friends gave me a surprise party ... was good of them.", options: ["that", "this", "which", "what"], correctAnswer: "which", explanation: "Which (Thay thế cho cả mệnh đề trước)." },
+  { id: 107, type: QuestionType.MULTIPLE_CHOICE, questionText: "It was clear that the young couple were ... of taking charge of the restaurant.", options: ["able", "capable", "responsible", "reliable"], correctAnswer: "capable", explanation: "Capable of (Có khả năng)." },
+  { id: 108, type: QuestionType.FILL_IN_BLANK, questionText: "They have lived _ _ 102 Cornwall Gardens since 1969.", correctAnswer: "at", explanation: "At + địa chỉ cụ thể." },
+  { id: 109, type: QuestionType.MULTIPLE_CHOICE, questionText: "When you ... at someone, you look at them quickly.", options: ["stare", "glance", "leer", "ogle"], correctAnswer: "glance", explanation: "Glance (Liếc nhanh)." },
+  { id: 110, type: QuestionType.MULTIPLE_CHOICE, questionText: "You must never take your helmet off while you are riding a motorbike.", options: ["Helmet must always be worn when riding a motorbike.", "You must wear your helmet at all times while riding a motorbike.", "You must never take off your helmet.", "Helmet should sometimes be taken off while riding a motorbike."], correctAnswer: "You must wear your helmet at all times while riding a motorbike.", explanation: "Viết lại câu tương đương." },
+  { id: 111, type: QuestionType.FILL_IN_BLANK, questionText: "I'm very much looking _ _ _ _ _ _ _ to the holiday.", correctAnswer: "forward", explanation: "Look forward to (Mong đợi)." },
+  { id: 112, type: QuestionType.REARRANGE, questionText: "Sắp xếp câu:", rearrangeParts: ["your reading of", "Based on", "followings.", "on one of the", "one of these books, write"], correctAnswer: "Based on your reading of one of these books, write on one of the followings.", explanation: "Dịch: Dựa trên việc đọc..." },
+  { id: 113, type: QuestionType.FILL_IN_BLANK, questionText: "For the last few months I have spent every Saturday in my flat.", correctAnswer: "For", explanation: "For + khoảng thời gian." },
+  { id: 114, type: QuestionType.REARRANGE, questionText: "Sắp xếp câu:", rearrangeParts: ["arrived in England a week", "that my English", "is improving.", "ago and I think"], correctAnswer: "I arrived in England a week ago and I think that my English is improving.", explanation: "Dịch: Tôi đến Anh một tuần trước và tôi nghĩ tiếng Anh của tôi đang cải thiện." },
+  { id: 115, type: QuestionType.FILL_IN_BLANK, questionText: "You can t smoke in here because those barrels contain a highly flamma_ _ _ liquid.", correctAnswer: "ble", explanation: "Flammable (Dễ cháy)." },
+  { id: 116, type: QuestionType.FILL_IN_BLANK, questionText: "The glass window was broken _ _ _ _ many pieces.", correctAnswer: "into", explanation: "Broken into (Vỡ thành)." },
+  { id: 117, type: QuestionType.MULTIPLE_CHOICE, questionText: "We agreed to ... in the main square at 7.30.", options: ["meet", "meeting", "meet together", "meet us"], correctAnswer: "meet", explanation: "Agree to V (Đồng ý làm gì)." },
+  { id: 118, type: QuestionType.FILL_IN_BLANK, questionText: "This building IS no _ _ _ _ _ _ the highest one in the city.", correctAnswer: "longer", explanation: "No longer (Không còn nữa)." },
+  { id: 119, type: QuestionType.FILL_IN_BLANK, questionText: "Because of the cold weather, we couldn't visit our grandmother.", correctAnswer: "Because", explanation: "Because of (Bởi vì)." },
+  { id: 120, type: QuestionType.MULTIPLE_CHOICE, questionText: "He seems to ... a lot of pleasure from collecting stamps.", options: ["reach", "grab", "derive", "originate"], correctAnswer: "derive", explanation: "Derive pleasure from (Tìm thấy niềm vui từ)." },
+  { id: 121, type: QuestionType.FILL_IN_BLANK, questionText: "It ranked as the tallest _ _ _ _ _ _ _ _ _ on earth for more than 10 centuries.", correctAnswer: "structure", explanation: "Structure (Công trình)." },
+  { id: 122, type: QuestionType.REARRANGE, questionText: "Sắp xếp câu:", rearrangeParts: ["to", "lend themselves", "Many kinds", "of stone.", "building."], correctAnswer: "Many kinds of stone lend themselves to building.", explanation: "Dịch: Nhiều loại đá thích hợp cho việc xây dựng." },
+  { id: 123, type: QuestionType.REARRANGE, questionText: "Sắp xếp câu:", rearrangeParts: ["Self-defence classes", "in the community.", "of safety concerns", "in the wake", "are gaining popularity"], correctAnswer: "Self-defence classes are gaining popularity in the community in the wake of safety concerns.", explanation: "Dịch: Các lớp tự vệ đang trở nên phổ biến..." },
+  { id: 124, type: QuestionType.FILL_IN_BLANK, questionText: "At times, feeding the animals can be _ _ _ _ _ _ _ _ _ and some keepers have been killed.", correctAnswer: "dangerous", explanation: "Dangerous (Nguy hiểm)." },
+  { id: 125, type: QuestionType.MULTIPLE_CHOICE, questionText: "Only in the last few years ... to use home computers.", options: ["have begun people", "when people begun", "have people begun", "people have begun"], correctAnswer: "have people begun", explanation: "Đảo ngữ với 'Only in...'." },
+  { id: 126, type: QuestionType.REARRANGE, questionText: "Sắp xếp câu:", rearrangeParts: ["your work", "to complete.", "the night", "Don't rush", "before It IS due."], correctAnswer: "Don't rush to complete your work the night before it is due.", explanation: "Dịch: Đừng vội hoàn thành công việc vào đêm trước khi đến hạn." },
+  { id: 127, type: QuestionType.FILL_IN_BLANK, questionText: "Unless you are patient and hard-working, you will _ _ _ _ _ succeed.", correctAnswer: "never", explanation: "Never succeed (Không bao giờ thành công)." },
+  { id: 128, type: QuestionType.MULTIPLE_CHOICE, questionText: "It's hard for children to make a decision ... their future career.", options: ["in", "about", "on", "out"], correctAnswer: "about", explanation: "Decision about (Quyết định về)." },
+  { id: 129, type: QuestionType.REARRANGE, questionText: "Sắp xếp câu:", rearrangeParts: ["and characters.", "and figures and", "in literature, plot lines, themes", "Reading", "requires remembering details, facts"], correctAnswer: "Reading literature requires remembering details, facts and figures, plot lines, themes and characters.", explanation: "Dịch: Đọc văn học đòi hỏi phải nhớ chi tiết..." },
+  { id: 130, type: QuestionType.MULTIPLE_CHOICE, questionText: "Whenever you are ... a compliment, you should respond to It politely.", options: ["brought", "made", "given", "received"], correctAnswer: "given", explanation: "Be given a compliment (Được khen ngợi)." },
+  { id: 131, type: QuestionType.MULTIPLE_CHOICE, questionText: "Choose the word that has the underlined part pronounced differently:", options: ["long", "strong", "front", "fond"], correctAnswer: "front", explanation: "'Front' (/ʌ/), các từ còn lại (/ɒ/)." },
+  { id: 132, type: QuestionType.REARRANGE, questionText: "Sắp xếp câu:", rearrangeParts: ["gets better or", "more civilized.", "new forms not everything", "As cultures", "express themselves in"], correctAnswer: "As cultures express themselves in new forms not everything gets better or more civilized.", explanation: "Dịch: Khi các nền văn hóa thể hiện..." },
+  { id: 133, type: QuestionType.FILL_IN_BLANK, questionText: "The Games of 1896 were _ _ _ _ in Athens and they were the first International Olympic Games.", correctAnswer: "held", explanation: "Were held (Được tổ chức)." },
+  { id: 134, type: QuestionType.FILL_IN_BLANK, questionText: "In Japan, primary school pupils often _ _ _ _ off their shoes when they come in the class rooms and put on slippers.", correctAnswer: "take", explanation: "Take off (Cởi ra)." },
+  { id: 135, type: QuestionType.MULTIPLE_CHOICE, questionText: "In the Cinerama cinemas, the film is ... on to 3 screens.", options: ["projected", "exposed", "ejected", "shown"], correctAnswer: "projected", explanation: "Projected (Chiếu lên)." },
+  { id: 136, type: QuestionType.REARRANGE, questionText: "Sắp xếp câu:", rearrangeParts: ["made him promise.", "not to", "what happened.", "tell anyone", "I"], correctAnswer: "I made him promise not to tell anyone what happened.", explanation: "Dịch: Tôi bắt anh ấy hứa không nói với ai chuyện gì đã xảy ra." },
+  { id: 137, type: QuestionType.MULTIPLE_CHOICE, questionText: "Quite ... people have complained about his behaviour. ... people have voiced their support for him.", options: ["a few/ Many", "very few/ Some", "a lot/ Few", "a few / Very few"], correctAnswer: "a few / Very few", explanation: "Quite a few (Khá nhiều); Very few (Rất ít)." },
+  { id: 138, type: QuestionType.FILL_IN_BLANK, questionText: "English has become a g_ _ _ _ _ language, used by people who speak different native languages to communicate with each other.", correctAnswer: "lobal", explanation: "Global (Toàn cầu)." },
+  { id: 139, type: QuestionType.MULTIPLE_CHOICE, questionText: "He takes up ... to get exercise.", audioUrl: cleanUrl("https://res.ioe.vn/edu/EOlympic/ExamData/ImageExam/2016/4/8/635957330573666930_Audio.mp3"), options: ["cycling", "soccer", "running", "tennis"], correctAnswer: "cycling", explanation: "Nghe audio." },
+  { id: 140, type: QuestionType.FILL_IN_BLANK, questionText: "Those whose are easily influenced by r_ _ _ _ _ _ can be never be good friends.", correctAnswer: "umours", explanation: "Rumours (Tin đồn)." },
+  { id: 141, type: QuestionType.REARRANGE, questionText: "Sắp xếp câu:", rearrangeParts: ["of the future.", "share", "with us", "their vision", "They are going to"], correctAnswer: "They are going to share with us their vision of the future.", explanation: "Dịch: Họ sẽ chia sẻ với chúng ta tầm nhìn về tương lai." },
+  { id: 142, type: QuestionType.REARRANGE, questionText: "Sắp xếp câu:", rearrangeParts: ["at university?", "regret", "Do you", "not studying", "ever"], correctAnswer: "Do you ever regret not studying at university?", explanation: "Dịch: Bạn có bao giờ hối tiếc vì không học đại học không?" },
+  { id: 143, type: QuestionType.MULTIPLE_CHOICE, questionText: "I do not mind your using my bike ... you take care of it.", options: ["as long as", "even though", "as a reason of", "unless"], correctAnswer: "as long as", explanation: "As long as (Miễn là)." },
+  { id: 144, type: QuestionType.REARRANGE, questionText: "Sắp xếp câu:", rearrangeParts: ["most of", "lots of information.", "which was", "useless.", "They gave us"], correctAnswer: "They gave us lots of information, most of which was useless.", explanation: "Dịch: Họ cung cấp nhiều thông tin, phần lớn là vô dụng." },
+  { id: 145, type: QuestionType.MULTIPLE_CHOICE, questionText: "The ... of newcomers to long-standing residents is very high in this town.", options: ["proportions", "cross section", "average", "percentage"], correctAnswer: "percentage", explanation: "Percentage (Tỷ lệ phần trăm)." },
+  { id: 146, type: QuestionType.FILL_IN_BLANK, questionText: "Despite the threat of war, people _ _ _ _ about their business as usual.", correctAnswer: "went", explanation: "Went about (Tiếp tục làm việc)." },
+  { id: 147, type: QuestionType.FILL_IN_BLANK, questionText: "Have you told James about our plan _ _ _ ? - Yes, I have.", correctAnswer: "yet", explanation: "Yet (Chưa - dùng trong câu hỏi/phủ định hiện tại hoàn thành)." },
+  { id: 148, type: QuestionType.FILL_IN_BLANK, questionText: "He was _ _ _ _ _ _ down for the job because he is unqualified.", correctAnswer: "turned", explanation: "Turned down (Bị từ chối)." },
+  { id: 149, type: QuestionType.FILL_IN_BLANK, questionText: "The past participle form of OVERTHROW is _ _ _ _ _ _ _ _ _ _ .", correctAnswer: "overthrown", explanation: "Overthrown." },
+  { id: 150, type: QuestionType.FILL_IN_BLANK, questionText: "What problem was c_ _ _ _ _ by the rapid growth of population in cities?", correctAnswer: "aused", explanation: "Caused (Gây ra)." },
+  { id: 151, type: QuestionType.MULTIPLE_CHOICE, questionText: "Choose the word that has different stress pattern:", options: ["considerate", "effectively", "efficiency", "deforestation"], correctAnswer: "deforestation", explanation: "'Deforestation' nhấn âm 4. Các từ còn lại nhấn âm 2." },
+  { id: 152, type: QuestionType.FILL_IN_BLANK, questionText: "After a careful _ _ _ _ _ _ _ _ _ _ _ _ _ of your academic records and work experience, we would like to invite you to work full time for us.", correctAnswer: "consideration", explanation: "Consideration (Sự xem xét)." },
+  { id: 153, type: QuestionType.MULTIPLE_CHOICE, questionText: "Choose the odd one out:", options: ["shower", "thunder", "raincoat", "wind"], correctAnswer: "raincoat", explanation: "'Raincoat' là đồ vật. Các từ còn lại là hiện tượng thời tiết." },
+  { id: 154, type: QuestionType.FILL_IN_BLANK, questionText: "Did you hear any no_ _ _ at the night?", correctAnswer: "ise", explanation: "Noise (Tiếng ồn)." },
+  { id: 155, type: QuestionType.MULTIPLE_CHOICE, questionText: "Everyone IS talking about COVID-19. Be sure to get your facts from ... sources.", options: ["liable", "reliable", "false", "fake"], correctAnswer: "reliable", explanation: "Reliable sources (Nguồn tin cậy)." },
+  { id: 156, type: QuestionType.FILL_IN_BLANK, questionText: "E-mail is an _ _ _ _ _ _ _ _ _ _ correspondence system.", correctAnswer: "electronic", explanation: "Electronic (Điện tử)." },
+  { id: 157, type: QuestionType.MULTIPLE_CHOICE, questionText: "What do the team use backpacks for? -....", audioUrl: cleanUrl("https://res.ioe.vn/edu/EOlympic/ExamData/ImageExam/2014/1/7/635246830854729339_Audio.mp3"), options: ["To cany food", "To carry the garbage", "To carry luggage", "To carry water"], correctAnswer: "To carry luggage", explanation: "Nghe audio (mang hành lý)." },
+  { id: 158, type: QuestionType.MULTIPLE_CHOICE, questionText: "When you are on business, you should carry a cell phone ... will help you contact your colleagues and relatives.", options: ["what", "which", "it"], correctAnswer: "which", explanation: "Which (Mệnh đề quan hệ)." },
+  { id: 159, type: QuestionType.MULTIPLE_CHOICE, questionText: "How long does it take for Earth to rotate on its axis?", options: ["365 days", "366 days", "24 hours", "4 years"], correctAnswer: "24 hours", explanation: "Quay quanh trục mất 24 giờ." },
+  { id: 160, type: QuestionType.REARRANGE, questionText: "Sắp xếp câu:", rearrangeParts: ["a nice girlfriend.", "our expectations,", "well-paid job and", "Contrary to all", "he's found a"], correctAnswer: "Contrary to all our expectations, he's found a well-paid job and a nice girlfriend.", explanation: "Dịch: Trái với mọi mong đợi, anh ấy đã tìm được việc lương cao và bạn gái tốt." },
+  { id: 161, type: QuestionType.FILL_IN_BLANK, questionText: "The dove is _ _ _ _ _ _ of peace.", correctAnswer: "symbol", explanation: "Symbol (Biểu tượng)." },
+  { id: 162, type: QuestionType.FILL_IN_BLANK, questionText: "Many English words or_ _ _ _ _ _ _ _ _ came from other languages, like ‘passport’ from French, ‘sauna’ from Finnish and ‘tea’ from Chinese.", correctAnswer: "iginally", explanation: "Originally (Ban đầu)." },
+  { id: 163, type: QuestionType.FILL_IN_BLANK, questionText: "Many people now think that teachers give students _ _ _ much homework.", correctAnswer: "too", explanation: "Too much (Quá nhiều)." },
+  { id: 164, type: QuestionType.MULTIPLE_CHOICE, questionText: "I wish he ... change his minds so often!", options: ["shouldn't", "wouldn't", "mightn’t", "couldn't"], correctAnswer: "wouldn't", explanation: "Wish + would (Mong muốn thay đổi thói quen/hành động trong tương lai)." },
+  { id: 165, type: QuestionType.FILL_IN_BLANK, questionText: "The campers _ _ _ _ _ _ _ their tent in a sheltered valley.", correctAnswer: "pitched", explanation: "Pitched their tent (Dựng lều)." },
+  { id: 166, type: QuestionType.MULTIPLE_CHOICE, questionText: "The twins look so much ... their father.", options: ["likely", "alike", "likeness", "like"], correctAnswer: "like", explanation: "Look like (Trông giống)." },
+  { id: 167, type: QuestionType.REARRANGE, questionText: "Sắp xếp câu:", rearrangeParts: ["The United Nations is", "closely monitoring", "with the", "outbreak.", "COVID-19", "the situation"], correctAnswer: "The United Nations is closely monitoring the situation with the COVID-19 outbreak.", explanation: "Dịch: Liên Hợp Quốc đang theo dõi sát sao tình hình dịch COVID-19." },
+  { id: 168, type: QuestionType.FILL_IN_BLANK, questionText: "This robot is capa_ _ _ of doing almost anything you ask.", correctAnswer: "ble", explanation: "Capable of (Có khả năng)." },
+  { id: 169, type: QuestionType.REARRANGE, questionText: "Sắp xếp câu:", rearrangeParts: ["an open discussion", "with the entire class.", "upon discovering", "he decided to have", "the truth."], correctAnswer: "Upon discovering the truth, he decided to have an open discussion with the entire class.", explanation: "Dịch: Khi phát hiện sự thật, anh ấy quyết định thảo luận công khai..." },
+  { id: 170, type: QuestionType.MULTIPLE_CHOICE, questionText: "It’s no use ... English if you don't try to speak It too.", options: ["to learn", "learned", "learn", "learning"], correctAnswer: "learning", explanation: "It's no use + V-ing (Vô ích khi làm gì)." },
+  { id: 171, type: QuestionType.FILL_IN_BLANK, questionText: "How o_ _ _ _ do you have an English lesson? - Three times a week.", correctAnswer: "ften", explanation: "Often (Thường xuyên)." },
+  { id: 172, type: QuestionType.MULTIPLE_CHOICE, questionText: "\"I'm going on the Internet now\", said Minh.", options: ["Minh said he is going on the Internet now.", "Minh said I am going on the Internet now.", "Minh said us he was going on the Internet then.", "Minh told us he was going on the Internet then."], correctAnswer: "Minh told us he was going on the Internet then.", explanation: "Tường thuật: said -> told us, am -> was, now -> then." },
+  { id: 173, type: QuestionType.FILL_IN_BLANK, questionText: "I couldn’t make coffee for everybody. There weren’t _ _ _ _ _ _ cups.", correctAnswer: "enough", explanation: "Enough (Đủ)." },
+  { id: 174, type: QuestionType.REARRANGE, questionText: "Sắp xếp câu:", rearrangeParts: ["I'm the headmaster of", "Braham Grammar school", "from 1960 to 1970", "you studied where"], correctAnswer: "I'm the headmaster of Braham Grammar school where you studied from 1960 to 1970.", explanation: "Dịch: Tôi là hiệu trưởng trường..." },
+  { id: 175, type: QuestionType.FILL_IN_BLANK, questionText: "I happened to bump _ _ _ _ Kate the other day. I hadn't seen her for ages.", correctAnswer: "into", explanation: "Bump into (Tình cờ gặp)." },
+  { id: 176, type: QuestionType.MULTIPLE_CHOICE, questionText: "Choose the word that has the underlined part pronounced differently.", options: ["quarter", "unique", "earthquake", "acquaintance"], correctAnswer: "unique", explanation: "'Unique' (/ju:/), các từ còn lại (/kw/)." },
+  { id: 177, type: QuestionType.REARRANGE, questionText: "Sắp xếp câu:", rearrangeParts: ["Describe a", "restaurant in your country and", "give your impressions", "of the atmosphere, decor and food.", "visit to a"], correctAnswer: "Describe a visit to a restaurant in your country and give your impressions of the atmosphere, decor and food.", explanation: "Dịch: Mô tả chuyến thăm nhà hàng..." },
+  { id: 178, type: QuestionType.REARRANGE, questionText: "Sắp xếp câu:", rearrangeParts: ["Scotland.", "Hogmanay is a", "time of to visit", "year", "fantastic"], correctAnswer: "Hogmanay is a fantastic time of year to visit Scotland.", explanation: "Dịch: Hogmanay là thời điểm tuyệt vời để thăm Scotland." },
+  { id: 179, type: QuestionType.FILL_IN_BLANK, questionText: "There is a great danger that the world's rainforest will _ _ _ _ _ _ _ _ _ completely.", audioUrl: cleanUrl("https://res.ioe.vn/edu/EOlympic/ExamData/ImageExam/2015/1/9/635563946372570725_Audio.mp3"), correctAnswer: "disappear", explanation: "Disappear (Biến mất). Nghe audio." },
+  { id: 180, type: QuestionType.REARRANGE, questionText: "Sắp xếp câu:", rearrangeParts: ["organization has errors in", "computer network. and not the", "its financial statements, the accounting", "If your", "employees, IS usually more to blame."], correctAnswer: "If your organization has errors in its financial statements, the accounting employees, and not the computer network, is usually more to blame.", explanation: "Dịch: Nếu tổ chức có lỗi tài chính, nhân viên kế toán thường đáng trách hơn..." },
+  { id: 181, type: QuestionType.FILL_IN_BLANK, questionText: "He wrote them three letters but he didn't get a _ _ _ _ _ .", audioUrl: cleanUrl("https://res.ioe.vn/edu/EOlympic/ExamData/ImageExam/2014/4/25/635340142397246721-Audio.mp3"), correctAnswer: "reply", explanation: "Reply (Hồi âm). Nghe audio." },
+  { id: 182, type: QuestionType.MULTIPLE_CHOICE, questionText: "He must be the director....?", options: ["will he", "mustn't he", "is he", "isn't he"], correctAnswer: "isn't he", explanation: "Must be -> Isn't he (câu hỏi đuôi)." },
+  { id: 183, type: QuestionType.FILL_IN_BLANK, questionText: "Friendship IS a two-side a_ _ _ _ _ .", correctAnswer: "ffair", explanation: "Two-side affair (Vấn đề hai chiều/Tình bạn hai chiều)." },
+  { id: 184, type: QuestionType.FILL_IN_BLANK, questionText: "It was such a cold day that we all stayed _ _ _ _ _ _ _ .", imageUrl: cleanUrl("https://res.ioe.vn/edu/EOlympic/ExamData/ImageExam/2014/4/25/635340417879828041_566X320.jpg"), correctAnswer: "indoors", explanation: "Indoors (Trong nhà)." },
+  { id: 185, type: QuestionType.MULTIPLE_CHOICE, questionText: "Lola IS marrying a man ....", options: ["that she hardly knows him", "whom she hardly knows him", "she hardly knows", "she hardly knows him"], correctAnswer: "she hardly knows", explanation: "Mệnh đề quan hệ (lược bỏ whom, không lặp lại tân ngữ him)." },
+  { id: 186, type: QuestionType.MULTIPLE_CHOICE, questionText: "Mr. Curie.... discovered radium, was a famous French physicist.", options: ["whose", "that", "who", "which"], correctAnswer: "who", explanation: "Who (Người mà)." },
+  { id: 187, type: QuestionType.REARRANGE, questionText: "Sắp xếp câu:", rearrangeParts: ["Much of was", "my time", "market research.", "spent on doing"], correctAnswer: "Much of my time was spent on doing market research.", explanation: "Dịch: Phần lớn thời gian của tôi dành cho nghiên cứu thị trường." },
+  { id: 188, type: QuestionType.REARRANGE, questionText: "Sắp xếp câu:", rearrangeParts: ["Read the user's", "manual carefully;", "It will give you", "a lot of useful information."], correctAnswer: "Read the user's manual carefully; it will give you a lot of useful information.", explanation: "Dịch: Đọc kỹ hướng dẫn sử dụng..." },
+  { id: 189, type: QuestionType.REARRANGE, questionText: "Sắp xếp câu:", rearrangeParts: ["is the place", "where", "was born.", "Hue"], correctAnswer: "Hue is the place where I was born.", explanation: "Dịch: Huế là nơi tôi sinh ra. (Có thể thiếu từ 'I', nhưng sắp xếp hợp lý nhất là vậy)." },
+  { id: 190, type: QuestionType.MULTIPLE_CHOICE, questionText: "I can't understand what the professor is saying because ... .", options: ["It is noise", "of noise", "of the noise", "noisy"], correctAnswer: "of the noise", explanation: "Because of + Noun phrase." },
+  { id: 191, type: QuestionType.MULTIPLE_CHOICE, questionText: "We need to fix the roof because there must be strong wind ... during the storm.", options: ["striking", "dropping", "patting", "blowing"], correctAnswer: "blowing", explanation: "Wind blowing (Gió thổi)." },
+  { id: 192, type: QuestionType.REARRANGE, questionText: "Sắp xếp câu:", rearrangeParts: ["Somebody", "the land, next to", "has bought our house."], correctAnswer: "Somebody has bought the land next to our house.", explanation: "Dịch: Ai đó đã mua mảnh đất cạnh nhà tôi." },
+  { id: 193, type: QuestionType.MULTIPLE_CHOICE, questionText: "If the weather were sunny, we ... indoors.", options: ["did not stay", "would not stay", "will not stay", "were not stay"], correctAnswer: "would not stay", explanation: "Câu điều kiện loại 2." },
+  { id: 194, type: QuestionType.REARRANGE, questionText: "Sắp xếp câu:", rearrangeParts: ["Either my friends", "or", "she", "is going", "to the beach today."], correctAnswer: "Either my friends or she is going to the beach today.", explanation: "Dịch: Hoặc bạn tôi hoặc cô ấy sẽ đi biển hôm nay." },
+  { id: 195, type: QuestionType.MULTIPLE_CHOICE, questionText: "Choose the odd one out:", options: ["theft", "burglary", "steal", "shoplifting"], correctAnswer: "steal", explanation: "'Steal' là động từ. Các từ còn lại là danh từ chỉ tội phạm." },
+  { id: 196, type: QuestionType.REARRANGE, questionText: "Sắp xếp câu:", rearrangeParts: ["I usually avoid", "people's names.", "because it's such a problem", "going to parties", "for me to remember"], correctAnswer: "I usually avoid going to parties because it's such a problem for me to remember people's names.", explanation: "Dịch: Tôi thường tránh đi tiệc vì khó nhớ tên mọi người." },
+  { id: 197, type: QuestionType.FILL_IN_BLANK, questionText: "No _ _ _ _ _ _ how careful John may be, he’s always making a lot of mistakes in his essays.", correctAnswer: "matter", explanation: "No matter how (Dù thế nào đi nữa)." },
+  { id: 198, type: QuestionType.FILL_IN_BLANK, questionText: "The gentleman to whom we spoke yesterday is _ _ _ _ _ _ a speech.", correctAnswer: "making", explanation: "Making a speech (Phát biểu)." },
+  { id: 199, type: QuestionType.MULTIPLE_CHOICE, questionText: "I think there might be a lot of little ... In Mars.", options: ["create", "creation", "creatures", "creative"], correctAnswer: "creatures", explanation: "Creatures (Sinh vật)." },
+  { id: 200, type: QuestionType.MULTIPLE_CHOICE, questionText: "More land is used for farms, houses or industry, and there are fewer open spaces ... there once were.", options: ["as", "than", "that", "to"], correctAnswer: "than", explanation: "Fewer ... than." }
+];
+
+        // --- COMPONENTS ---
+        const Button = ({ children, variant = 'primary', size = 'md', className = '', ...props }) => {
+             const baseStyles = "inline-flex items-center justify-center font-bold transition-all duration-200 rounded-full focus:outline-none focus:ring-2 focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed shadow-sm transform active:scale-95";
+             const variants = {
+                primary: "bg-blue-600 hover:bg-blue-700 text-white shadow-blue-500/30 focus:ring-blue-500",
+                secondary: "bg-emerald-500 hover:bg-emerald-600 text-white shadow-emerald-500/30 focus:ring-emerald-500",
+                danger: "bg-rose-500 hover:bg-rose-600 text-white shadow-rose-500/30 focus:ring-rose-500",
+                outline: "bg-white border-2 border-slate-300 text-slate-600 hover:border-blue-500 hover:text-blue-600"
+             };
+             const sizes = { sm: "px-4 py-1.5 text-sm", md: "px-6 py-3 text-base", lg: "px-8 py-4 text-lg" };
+             return <button className={`${baseStyles} ${variants[variant]} ${sizes[size]} ${className}`} {...props}>{children}</button>;
+        };
+
+        const StartScreen = ({ onStart }) => {
+            const [name, setName] = useState('');
+            const handleSubmit = (e) => { e.preventDefault(); if (name.trim()) onStart(name.trim()); };
+            return (
+                <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-cyan-500 to-blue-600 p-4">
+                    <div className="bg-white rounded-2xl shadow-2xl p-8 max-w-md w-full text-center animate-slide-up">
+                        <div className="mb-8">
+                            <h1 className="text-3xl font-extrabold text-slate-800 mb-2">IOE K9 SỐ: 04</h1>
+                            <p className="text-slate-500">Luyện thi tiếng Anh IOE cùng AI Master</p>
+                        </div>
+                        <form onSubmit={handleSubmit} className="space-y-6">
+                            <div className="text-left"><label className="block text-sm font-medium text-slate-700 mb-2">Tên của bạn</label><input type="text" value={name} onChange={(e) => setName(e.target.value)} placeholder="Nhập tên..." className="w-full px-4 py-3 rounded-xl border border-slate-300 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 outline-none transition-all" required /></div>
+                            <Button type="submit" className="w-full" size="lg" disabled={!name.trim()}>Bắt đầu chơi</Button>
+                        </form>
+                    </div>
+                </div>
+            );
+        };
+
+        const AudioPlayer = ({ src }) => {
+            const audioRef = useRef(null);
+            const [isPlaying, setIsPlaying] = useState(false);
+            const togglePlay = () => { if (audioRef.current) { if (isPlaying) audioRef.current.pause(); else audioRef.current.play(); setIsPlaying(!isPlaying); } };
+            return (
+                <div className="flex items-center gap-3 bg-slate-100 p-3 rounded-lg border border-slate-200">
+                    <button type="button" onClick={togglePlay} className="flex-shrink-0 w-10 h-10 flex items-center justify-center bg-blue-600 text-white rounded-full hover:bg-blue-700 transition-colors">{isPlaying ? '❚❚' : '▶'}</button>
+                    <span className="text-sm font-semibold text-slate-600 uppercase tracking-wide">Nghe câu hỏi</span>
+                    <audio ref={audioRef} src={src} onEnded={() => setIsPlaying(false)} className="hidden" />
+                </div>
+            );
+        };
+
+        const QuestionCard = ({ question, onAnswer, isAnswered, userAnswer }) => {
+            const [inputVal, setInputVal] = useState('');
+            const [selectedParts, setSelectedParts] = useState([]);
+            const [showHint, setShowHint] = useState(false);
+            const [hintText, setHintText] = useState('');
+
+            useEffect(() => { 
+                setInputVal(''); 
+                setSelectedParts([]); 
+                setShowHint(false);
+                setHintText('');
+            }, [question.id]);
+
+            const normalize = (str) => str ? str.replace(/[.,!?;:'"]/g, '').replace(/\s+/g, ' ').trim().toLowerCase() : "";
+            const isCorrect = () => userAnswer && normalize(userAnswer) === normalize(question.correctAnswer);
+
+            const handleMCSelect = (opt) => !isAnswered && onAnswer(opt);
+            const handleInputSubmit = (e) => { e.preventDefault(); if (!isAnswered && inputVal.trim()) onAnswer(inputVal.trim()); };
+            const handlePartClick = (part) => { if (!isAnswered) setSelectedParts(prev => prev.includes(part) ? prev.filter(p => p !== part) : [...prev, part]); };
+            const handleRearrangeSubmit = () => !isAnswered && selectedParts.length > 0 && onAnswer(selectedParts.join(' '));
+
+            const generateHint = () => {
+                if (hintText) return;
+                let text = '';
+                if (question.type === QuestionType.MULTIPLE_CHOICE) {
+                    const wrongOptions = question.options?.filter(opt => opt !== question.correctAnswer) || [];
+                    if (wrongOptions.length > 0) {
+                         const randomWrong = wrongOptions[Math.floor(Math.random() * wrongOptions.length)];
+                         text = `Gợi ý 50/50: Loại bỏ đáp án "${randomWrong}".`;
+                    }
+                } else if (question.type === QuestionType.FILL_IN_BLANK) {
+                     const answer = question.correctAnswer.trim();
+                     text = `Từ này có ${answer.length} chữ cái. Bắt đầu bằng "${answer.charAt(0).toUpperCase()}...".`;
+                } else {
+                     const words = question.correctAnswer.split(' ');
+                     const hintPhrase = words.slice(0, Math.max(1, Math.floor(words.length/2))).join(' ');
+                     text = `Gợi ý: Câu bắt đầu bằng "${hintPhrase}..."`;
+                }
+                setHintText(text);
+            };
+
+            return (
+                <div className="w-full max-w-3xl mx-auto mb-8 animate-fade-in">
+                    <div className="bg-white rounded-2xl shadow-xl overflow-hidden border border-slate-100">
+                        <div className="bg-slate-50 px-6 py-4 border-b border-slate-100 flex justify-between items-center">
+                            <div className="flex items-center gap-3">
+                                <span className="px-3 py-1 bg-blue-100 text-blue-700 rounded-full text-xs font-extrabold uppercase">{question.type.replace(/_/g, ' ')}</span>
+                                {!isAnswered && (
+                                    <button onClick={() => { generateHint(); setShowHint(!showHint); }} className="px-3 py-1 text-xs font-bold border rounded-full bg-yellow-50 text-yellow-600 border-yellow-200 hover:bg-yellow-100">
+                                        {showHint ? 'Ẩn Gợi ý' : 'Gợi ý'}
+                                    </button>
+                                )}
+                            </div>
+                            <span className="text-xs font-bold text-slate-300">ID: {question.id}</span>
+                        </div>
+                        <div className="p-6 sm:p-10">
+                            <div className="mb-6 space-y-4">
+                                {question.imageUrl && <div className="flex justify-center"><img src={question.imageUrl} className="max-h-72 rounded-lg shadow-md" onError={(e) => e.target.style.display = 'none'} /></div>}
+                                {question.audioUrl && <div className="bg-blue-50 p-4 rounded-xl"><AudioPlayer src={question.audioUrl} /></div>}
+                            </div>
+
+                            {showHint && !isAnswered && (
+                                <div className="mb-6 bg-yellow-50 p-3 rounded-lg text-sm text-yellow-800 border border-yellow-200">
+                                    <strong>Gợi ý:</strong> {hintText}
+                                </div>
+                            )}
+
+                            <h2 className="text-xl sm:text-2xl font-bold text-slate-800 mb-6">{question.questionText}</h2>
+                            
+                            {question.type === QuestionType.MULTIPLE_CHOICE && (
+                                <div className="grid grid-cols-1 gap-3">
+                                    {question.options?.map((opt, idx) => (
+                                        <button key={idx} onClick={() => handleMCSelect(opt)} disabled={isAnswered} className={`w-full p-4 rounded-xl text-left border-2 transition-all ${isAnswered ? (opt === question.correctAnswer ? 'bg-green-100 border-green-500 text-green-900' : opt === userAnswer ? 'bg-red-100 border-red-500 text-red-900' : 'bg-slate-50 opacity-60') : 'bg-white hover:border-blue-400 hover:shadow-md'}`}>
+                                            <span className="font-bold mr-4 w-6 inline-block">{String.fromCharCode(65 + idx)}</span>{opt}
+                                        </button>
+                                    ))}
+                                </div>
+                            )}
+
+                            {question.type === QuestionType.FILL_IN_BLANK && (
+                                <form onSubmit={handleInputSubmit} className="flex flex-col gap-2">
+                                    <div className="flex gap-3">
+                                        <input type="text" value={isAnswered ? userAnswer : inputVal} onChange={(e) => setInputVal(e.target.value)} disabled={isAnswered} className={`flex-1 p-4 rounded-xl border-2 text-lg outline-none ${isAnswered ? (isCorrect() ? 'border-green-500 bg-green-50' : 'border-red-500 bg-red-50') : 'border-slate-200 focus:border-blue-500'}`} placeholder="Nhập đáp án..." />
+                                        {!isAnswered && <Button type="submit">Trả lời</Button>}
+                                    </div>
+                                    {!isAnswered && <div className="text-xs text-slate-400 text-right">Đã nhập: {inputVal.length} ký tự</div>}
+                                </form>
+                            )}
+
+                            {question.type === QuestionType.REARRANGE && (
+                                <div className="space-y-6">
+                                    <div className="flex flex-wrap gap-3 p-4 bg-slate-50 rounded-xl border shadow-inner min-h-[60px]">
+                                        {question.rearrangeParts?.map((part, idx) => (
+                                            <button key={idx} onClick={() => handlePartClick(part)} disabled={isAnswered || selectedParts.includes(part)} className={`px-4 py-2 rounded-lg bg-white border shadow-sm transition-all active:scale-95 ${selectedParts.includes(part) ? 'opacity-0 pointer-events-none' : 'hover:border-blue-400'}`}>{part}</button>
+                                        ))}
+                                    </div>
+                                    <div className={`min-h-[80px] p-4 rounded-xl border-2 border-dashed flex flex-wrap gap-2 items-center ${isAnswered ? (isCorrect() ? 'border-green-500 bg-green-50/50' : 'border-red-500 bg-red-50/50') : 'border-slate-300 bg-white'}`}>
+                                         {selectedParts.length === 0 && !isAnswered && <div className="w-full text-center text-slate-400 italic">Bấm từ để sắp xếp...</div>}
+                                        {selectedParts.map((part, idx) => <button key={idx} onClick={() => handlePartClick(part)} disabled={isAnswered} className="bg-blue-100 text-blue-900 px-3 py-1.5 rounded-lg border border-blue-200 font-medium shadow-sm hover:bg-red-100 hover:text-red-800 transition-colors">{part}</button>)}
+                                    </div>
+                                    {!isAnswered && <div className="flex justify-end"><Button onClick={handleRearrangeSubmit} disabled={selectedParts.length === 0}>Xác nhận</Button></div>}
+                                </div>
+                            )}
+
+                            {isAnswered && (
+                                <div className={`mt-8 p-6 rounded-xl border-l-4 shadow-sm animate-fade-in ${isCorrect() ? 'bg-green-50 border-green-500' : 'bg-red-50 border-red-500'}`}>
+                                    <div className="flex items-start gap-4">
+                                        <div className={`w-8 h-8 rounded-full flex items-center justify-center shrink-0 text-white font-bold ${isCorrect() ? 'bg-green-500' : 'bg-red-500'}`}>{isCorrect() ? '✓' : '✕'}</div>
+                                        <div>
+                                            <h3 className={`font-bold text-xl mb-2 ${isCorrect() ? 'text-green-800' : 'text-red-800'}`}>{isCorrect() ? 'Chính xác!' : 'Chưa chính xác'}</h3>
+                                            {!isCorrect() && <div className="mb-2"><span className="text-red-600 font-bold text-sm uppercase">Đáp án đúng:</span> <span className="font-bold text-slate-800">{question.correctAnswer}</span></div>}
+                                            <div className="bg-white/60 p-3 rounded-lg text-slate-700 text-sm"><span className="font-bold text-blue-600 block mb-1">Giải thích:</span>{question.explanation}</div>
+                                        </div>
+                                    </div>
+                                </div>
+                            )}
+                        </div>
+                    </div>
+                </div>
+            );
+        };
+
+        const QuestionGrid = ({ questions, userAnswers, currentIndex, onJump, onClose }) => {
+            const getStatusColor = (q, idx) => {
+                const ans = userAnswers.find(a => a.questionId === q.id);
+                if (idx === currentIndex) return "ring-2 ring-blue-500 border-blue-500 text-blue-600 bg-white";
+                if (!ans) return "bg-slate-100 text-slate-400 border-transparent";
+                return ans.isCorrect ? "bg-green-500 text-white border-green-600" : "bg-red-500 text-white border-red-600";
+            };
+            return (
+                <div className="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4 animate-fade-in">
+                    <div className="bg-white rounded-2xl shadow-2xl w-full max-w-4xl max-h-[90vh] flex flex-col overflow-hidden animate-slide-up">
+                        <div className="p-6 border-b flex justify-between items-center bg-slate-50">
+                            <div><h2 className="text-xl font-bold">Danh sách câu hỏi</h2><p className="text-sm text-slate-500">Đã làm: {userAnswers.length} / {questions.length}</p></div>
+                            <button onClick={onClose} className="p-2 hover:bg-slate-200 rounded-full">✕</button>
+                        </div>
+                        <div className="flex-1 overflow-y-auto p-6 custom-scrollbar"><div className="grid grid-cols-5 sm:grid-cols-10 gap-3">{questions.map((q, idx) => (<button key={q.id} onClick={() => { onJump(idx); onClose(); }} className={`h-10 w-10 rounded-lg font-bold border transition-all ${getStatusColor(q, idx)}`}>{idx + 1}</button>))}</div></div>
+                        <div className="p-4 bg-slate-50 border-t text-xs text-slate-500 flex gap-4 justify-center flex-wrap"><div className="flex items-center gap-2"><span className="w-3 h-3 bg-green-500 rounded-full"></span> Đúng</div><div className="flex items-center gap-2"><span className="w-3 h-3 bg-red-500 rounded-full"></span> Sai</div><div className="flex items-center gap-2"><span className="w-3 h-3 ring-2 ring-blue-500 rounded-full"></span> Đang làm</div><div className="flex items-center gap-2"><span className="w-3 h-3 bg-slate-200 rounded-full"></span> Chưa làm</div></div>
+                    </div>
+                </div>
+            );
+        }
+
+        const ResultScreen = ({ userName, userAnswers, onRetryAll, onRetryWrong }) => {
+            const correct = userAnswers.filter(a => a.isCorrect).length;
+            const total = userAnswers.length;
+            const percent = total > 0 ? Math.round((correct/total)*100) : 0;
+            const hasWrong = correct < total;
+            const score = correct * 10;
+
+            return (
+                <div className="min-h-screen flex flex-col items-center justify-center p-4 animate-fade-in bg-slate-50">
+                    <div className="bg-white rounded-3xl shadow-xl p-8 max-w-2xl w-full text-center">
+                        <div className="mb-6 relative inline-block">
+                            <svg className="w-32 h-32 transform -rotate-90" viewBox="0 0 120 120">
+                                <circle cx="60" cy="60" r="54" fill="none" stroke="#e2e8f0" strokeWidth="12" />
+                                <circle cx="60" cy="60" r="54" fill="none" stroke={percent >= 80 ? '#10b981' : percent >= 50 ? '#3b82f6' : '#ef4444'} strokeWidth="12" strokeDasharray="339.292" strokeDashoffset={339.292 - (339.292 * percent) / 100} className="transition-all duration-1000 ease-out" />
+                            </svg>
+                            <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 text-3xl font-bold text-slate-800">{percent}%</div>
+                        </div>
+                        <h2 className="text-2xl font-bold text-slate-800 mb-2">Hoàn thành bài thi!</h2>
+                        <p className="text-slate-600 mb-4">Chúc mừng <b>{userName}</b></p>
+                        
+                        <div className="mb-8 inline-flex items-baseline gap-2 bg-blue-50 px-6 py-2 rounded-2xl border border-blue-100">
+                             <span className="text-4xl font-extrabold text-blue-600">{score}</span>
+                     <span className="text-lg text-slate-500 font-bold">điểm</span>
+                        </div>
+
+                        <div className="grid grid-cols-2 gap-4 mb-8 bg-slate-50 p-4 rounded-xl">
+                            <div><div className="text-2xl font-bold text-green-600">{correct}</div><div className="text-xs uppercase text-slate-500 font-bold">Đúng</div></div>
+                            <div className="border-l border-slate-200"><div className="text-2xl font-bold text-red-500">{total - correct}</div><div className="text-xs uppercase text-slate-500 font-bold">Sai</div></div>
+                        </div>
+                        {hasWrong && (
+                            <div className="text-left mb-6 max-h-48 overflow-y-auto custom-scrollbar border-t border-b py-4">
+                                <h3 className="text-xs font-bold text-slate-400 uppercase mb-2">Cần xem lại</h3>
+                                <div className="space-y-2">
+                                    {userAnswers.filter(a => !a.isCorrect).map((ans, i) => {
+                                        const q = QUIZ_DATA.find(x => x.id === ans.questionId);
+                                        return q ? <div key={i} className="text-sm p-2 bg-red-50 rounded"><span className="font-bold text-red-500 mr-2">#{q.id}</span> {q.questionText} <br/><span className="text-xs text-slate-500">Đáp án: {q.correctAnswer}</span></div> : null;
+                                    })}
+                                </div>
+                            </div>
+                        )}
+                        <div className="flex gap-4 justify-center">
+                            <Button onClick={onRetryAll}>Chơi lại từ đầu</Button>
+                            {hasWrong && <Button onClick={onRetryWrong} variant="danger">Làm lại câu sai</Button>}
+                        </div>
+                    </div>
+                </div>
+            );
+        };
+
+        const App = () => {
+            const [gameState, setGameState] = useState(GameState.START);
+            const [userName, setUserName] = useState('');
+            const [activeQuestions, setActiveQuestions] = useState([]);
+            const [currentIndex, setCurrentIndex] = useState(0);
+            const [userAnswers, setUserAnswers] = useState([]);
+            const [showGrid, setShowGrid] = useState(false);
+
+            const handleStart = (name) => { setUserName(name); startSession(QUIZ_DATA); };
+            const startSession = (questions) => { setActiveQuestions(questions); setCurrentIndex(0); setUserAnswers([]); setGameState(GameState.PLAYING); };
+            
+            const handleAnswer = (response) => {
+                const q = activeQuestions[currentIndex];
+                const normalize = (s) => s.replace(/[.,!?;:'"]/g, '').replace(/\s+/g, ' ').trim().toLowerCase();
+                const isCorrect = normalize(response) === normalize(q.correctAnswer);
+                setUserAnswers(prev => [...prev.filter(a => a.questionId !== q.id), { questionId: q.id, userResponse: response, isCorrect }]);
+            };
+
+            const handleNext = () => currentIndex < activeQuestions.length - 1 && setCurrentIndex(prev => prev + 1);
+            const handlePrev = () => currentIndex > 0 && setCurrentIndex(prev => prev - 1);
+            const handleSkip = () => handleNext();
+            const handleFinish = () => setGameState(GameState.FINISHED);
+            
+            const handleRetryWrong = () => {
+                const wrongIds = userAnswers.filter(a => !a.isCorrect).map(a => a.questionId);
+                startSession(QUIZ_DATA.filter(q => wrongIds.includes(q.id)));
+            };
+
+            if (gameState === GameState.START) return <StartScreen onStart={handleStart} />;
+            if (gameState === GameState.FINISHED) return <ResultScreen userName={userName} userAnswers={userAnswers} onRetryAll={() => startSession(QUIZ_DATA)} onRetryWrong={handleRetryWrong} />;
+
+            const currentQ = activeQuestions[currentIndex];
+            const answer = userAnswers.find(a => a.questionId === currentQ.id);
+            const isAnswered = !!answer;
+            const isLast = currentIndex === activeQuestions.length - 1;
+            const allAnswered = userAnswers.length === activeQuestions.length;
+            
+            // Calculate Score: 10 points per correct answer
+            const currentScore = userAnswers.filter(a => a.isCorrect).length * 10;
+
+            return (
+                <div className="min-h-screen bg-slate-100 flex flex-col items-center py-8 px-4 pb-32 relative">
+                    <div className="w-full max-w-3xl flex justify-between items-center mb-6 bg-white p-4 rounded-xl shadow-sm">
+                        <div className="flex flex-col"><span className="text-xs font-bold text-slate-400 uppercase">Người chơi</span><span className="font-bold text-slate-700">{userName}</span></div>
+                        
+                        <div className="flex flex-col items-center px-4 border-l border-r border-slate-100">
+                            <span className="text-xs font-bold text-slate-400 uppercase">Điểm số</span>
+                            <span className="font-bold text-emerald-600 text-xl">{currentScore}</span>
+                        </div>
+
+                        <button onClick={() => setShowGrid(true)} className="flex items-center gap-2 px-3 py-1.5 bg-slate-100 hover:bg-slate-200 rounded-lg text-sm font-bold text-slate-600">Danh sách</button>
+                        
+                        <div className="flex flex-col items-end"><span className="text-xs font-bold text-slate-400 uppercase">Tiến độ</span><span className="font-bold text-blue-600 text-xl">{currentIndex + 1} <span className="text-slate-400 text-sm">/ {activeQuestions.length}</span></span></div>
+                    </div>
+                    <div className="w-full max-w-3xl bg-slate-200 rounded-full h-2 mb-8 overflow-hidden"><div className="bg-blue-600 h-full transition-all duration-300 ease-out" style={{ width: `${(userAnswers.length / activeQuestions.length) * 100}%` }}></div></div>
+                    
+                    <QuestionCard question={currentQ} onAnswer={handleAnswer} isAnswered={isAnswered} userAnswer={answer?.userResponse} />
+                    
+                    <div className="fixed bottom-0 left-0 right-0 p-4 bg-white border-t shadow-[0_-4px_6px_-1px_rgba(0,0,0,0.1)] z-10">
+                        <div className="w-full max-w-3xl mx-auto flex justify-between items-center gap-4">
+                            <Button onClick={handlePrev} variant="outline" disabled={currentIndex === 0} className="w-24">← Trước</Button>
+                            <div className="flex-1 flex justify-center gap-3">
+                                {isAnswered ? (
+                                    <>
+                                        {!isLast && <Button onClick={handleNext} size="md" className="shadow-xl shadow-blue-500/20 animate-bounce-short">Câu tiếp theo →</Button>}
+                                        <Button onClick={handleFinish} variant={allAnswered ? "secondary" : "danger"}>Nộp bài</Button>
+                                    </>
+                                ) : <Button onClick={handleSkip} variant="outline" className="text-slate-400 hover:text-slate-600">Bỏ qua</Button>}
+                            </div>
+                            <Button onClick={handleNext} variant="outline" disabled={isLast} className={`w-24 ${isAnswered ? 'opacity-0 pointer-events-none hidden sm:flex' : ''}`}>Sau →</Button>
+                        </div>
+                    </div>
+                    {showGrid && <QuestionGrid questions={activeQuestions} userAnswers={userAnswers} currentIndex={currentIndex} onJump={setCurrentIndex} onClose={() => setShowGrid(false)} />}
+                </div>
+            );
+        };
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
